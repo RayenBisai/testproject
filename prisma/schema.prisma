@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Rol {
+  STUDENT
+  DOCENT
+}
+
+model Boek {
+  id           String   @id @default(uuid())
+  titel        String
+  schrijver    String
+  genre        String
+  beschrijving String?
+  beschikbaar  Boolean  @default(true)
+  actief       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  leningen     Lening[]
+}
+
+model Lener {
+  id          String   @id @default(uuid())
+  naam        String
+  email       String?
+  kaartnummer String?  @unique
+  rol         Rol      @default(STUDENT)
+  createdAt   DateTime @default(now())
+  leningen    Lening[]
+}
+
+model Lening {
+  id              String    @id @default(uuid())
+  boekId          String
+  lenerId         String
+  geleendOp       DateTime  @default(now())
+  teruggebrachtOp DateTime?
+  opmerking       String?
+  boek            Boek      @relation(fields: [boekId], references: [id])
+  lener           Lener     @relation(fields: [lenerId], references: [id])
+}
